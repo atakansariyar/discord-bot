@@ -19,13 +19,11 @@ module.exports = {
                 // Check if user already has a temp channel
                 const existing = store.getByOwner(member.id, newState.guild.id);
                 if (existing) {
-                    // Move user to their existing channel instead
                     const existingChannel = newState.guild.channels.cache.get(existing.voiceChannelId);
                     if (existingChannel) {
                         await member.voice.setChannel(existingChannel).catch(() => {});
                         return;
                     } else {
-                        // Channel was deleted externally, clean up store
                         store.delete(existing.voiceChannelId);
                     }
                 }
@@ -34,7 +32,6 @@ module.exports = {
                     await channelManager.createTempChannel(member, newState.channel);
                 } catch (error) {
                     console.error('❌ Geçici kanal oluşturulamadı:', error);
-                    // Try to disconnect user from trigger channel so they don't get stuck
                     await member.voice.disconnect().catch(() => {});
                 }
             }
@@ -42,17 +39,20 @@ module.exports = {
 
         // ─── User left a channel ─────────────────────────────────────────
         if (oldState.channelId && oldState.channelId !== newState.channelId) {
+            // Trigger kanalını asla silme — kesin güvence
+            const triggerChannelId =
+                store.getTrigger(oldState.guild.id) || config.triggerChannelId;
+            if (triggerChannelId && oldState.channelId === triggerChannelId) return;
+
             const tempChannel = store.get(oldState.channelId);
+            if (!tempChannel) return;
 
-            if (tempChannel) {
-                const voiceChannel = oldState.guild.channels.cache.get(oldState.channelId);
-
-                if (voiceChannel && voiceChannel.members.size === 0) {
-                    try {
-                        await channelManager.deleteTempChannel(oldState.guild, tempChannel);
-                    } catch (error) {
-                        console.error('❌ Geçici kanal silinemedi:', error);
-                    }
+            const voiceChannel = oldState.guild.channels.cache.get(oldState.channelId);
+            if (voiceChannel && voiceChannel.members.size === 0) {
+                try {
+                    await channelManager.deleteTempChannel(oldState.guild, tempChannel);
+                } catch (error) {
+                    console.error('❌ Geçici kanal silinemedi:', error);
                 }
             }
         }
