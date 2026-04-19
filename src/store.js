@@ -16,6 +16,7 @@ const guildTriggers = new Map();
  * @property {string} guildId
  * @property {string} ownerId
  * @property {string} channelName
+ * @property {string} triggerChannelId  — hangi trigger kanalından oluşturuldu
  * @property {number} userLimit
  * @property {boolean} isLocked
  * @property {boolean} isHidden
@@ -25,13 +26,14 @@ module.exports = {
     /**
      * Add a new temp channel to the store
      */
-    add(voiceChannelId, configChannelId, guildId, ownerId, channelName) {
+    add(voiceChannelId, configChannelId, guildId, ownerId, channelName, triggerChannelId) {
         tempChannels.set(voiceChannelId, {
             voiceChannelId,
             configChannelId,
             guildId,
             ownerId,
             channelName,
+            triggerChannelId: triggerChannelId || null,
             userLimit: 0,
             isLocked: false,
             isHidden: false,
@@ -91,6 +93,17 @@ module.exports = {
             if (data.guildId === guildId) result.push(data);
         }
         return result;
+    },
+
+    /**
+     * Count active temp channels created from a specific trigger
+     */
+    countByTrigger(guildId, triggerChannelId) {
+        let count = 0;
+        for (const data of tempChannels.values()) {
+            if (data.guildId === guildId && data.triggerChannelId === triggerChannelId) count++;
+        }
+        return count;
     },
 
     /**

@@ -70,17 +70,22 @@ async function createTempChannel(member, triggerChannel) {
     // ─── Move member to the new voice channel ─────────────────────────
     await member.voice.setChannel(voiceChannel);
 
-    // ─── Save to in-memory store ──────────────────────────────────────
-    store.add(voiceChannel.id, configChannel.id, guild.id, member.id, channelName);
+    // ─── Save to in-memory store (including which trigger was used) ───
+    store.add(voiceChannel.id, configChannel.id, guild.id, member.id, channelName, triggerChannel.id);
+
+    // ─── Hide trigger channel (same category) until temp channel is gone
+    await triggerChannel.permissionOverwrites.edit(guild.id, { ViewChannel: false })
+        .catch(err => console.error('⚠️ Trigger kanalı gizlenemedi:', err));
 
     console.log(`✅ Kanal oluşturuldu: "${channelName}" (${member.user.tag})`);
 }
 
 /**
- * Deletes a temporary voice channel and its config channel
+ * Deletes a temporary voice channel and its config channel,
+ * then shows the trigger channel again if no other temp channels remain from it.
  */
 async function deleteTempChannel(guild, tempChannelData) {
-    const { voiceChannelId, configChannelId, channelName } = tempChannelData;
+    const { voiceChannelId, configChannelId, channelName, triggerChannelId, guildId } = tempChannelData;
 
     // Delete voice channel
     const voiceChannel = guild.channels.cache.get(voiceChannelId);
@@ -94,8 +99,21 @@ async function deleteTempChannel(guild, tempChannelData) {
         await configChannel.delete().catch(() => {});
     }
 
-    // Remove from store
+    // Remove from store first (so this channel is excluded from countByTrigger)
     store.delete(voiceChannelId);
+
+    // ─── Show trigger channel again if no more active temp channels from same trigger ───
+    if (triggerChannelId) {
+        const remaining = store.countByTrigger(guildId, triggerChannelId);
+        if (remaining === 0) {
+            const triggerChannel = guild.channels.cache.get(triggerChannelId);
+            if (triggerChannel) {
+                await triggerChannel.permissionOverwrites.edit(guild.id, { ViewChannel: null })
+                    .catch(err => console.error('⚠️ Trigger kanalı gösterilemedi:', err));
+                console.log(`👁️ Trigger kanalı tekrar görünür: "${triggerChannel.name}"`);
+            }
+        }
+    }
 
     console.log(`🗑️ Kanal silindi: "${channelName}"`);
 }
