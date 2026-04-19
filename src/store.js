@@ -3,11 +3,13 @@
  * Geçici kanal verilerini bellekte tutar.
  */
 
+const persistence = require('./persistence');
+
 // Map<voiceChannelId, TempChannelData>
 const tempChannels = new Map();
 
-// Map<guildId, Set<channelId>>
-const guildTriggers = new Map();
+// Map<guildId, Set<channelId>> — diskten yüklenir
+const guildTriggers = persistence.loadTriggers();
 
 /**
  * @typedef {Object} TempChannelData
@@ -123,6 +125,7 @@ module.exports = {
             guildTriggers.set(guildId, new Set());
         }
         guildTriggers.get(guildId).add(channelId);
+        persistence.saveTriggers(guildTriggers);
     },
 
     /**
@@ -131,6 +134,7 @@ module.exports = {
     removeTrigger(guildId, channelId) {
         const set = guildTriggers.get(guildId);
         if (set) set.delete(channelId);
+        persistence.saveTriggers(guildTriggers);
     },
 
     /**
