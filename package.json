@@ -1,5 +1,5 @@
 {
-  "name": "discord-jtc-bot",
+  "name": "discord-bot",
   "version": "1.0.0",
   "description": "Discord Join-to-Create voice channel bot with config panel",
   "main": "src/index.js",

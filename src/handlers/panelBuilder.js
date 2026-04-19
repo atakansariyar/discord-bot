@@ -57,25 +57,25 @@ function buildPanel(member, voiceChannel, state = {}) {
     // ─── Buttons Row 1 ───────────────────────────────────────────────
     const row1 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-            .setCustomId('jtc_limit')
+            .setCustomId('vc_limit')
             .setLabel('Kişi Limiti')
             .setEmoji('🔢')
             .setStyle(ButtonStyle.Secondary),
 
         new ButtonBuilder()
-            .setCustomId('jtc_lock')
+            .setCustomId('vc_lock')
             .setLabel(isLocked ? 'Kilidi Aç' : 'Kilitle')
             .setEmoji(isLocked ? '🔓' : '🔒')
             .setStyle(isLocked ? ButtonStyle.Success : ButtonStyle.Danger),
 
         new ButtonBuilder()
-            .setCustomId('jtc_invite')
+            .setCustomId('vc_invite')
             .setLabel('Davet Et')
             .setEmoji('👤')
             .setStyle(ButtonStyle.Primary),
 
         new ButtonBuilder()
-            .setCustomId('jtc_rename')
+            .setCustomId('vc_rename')
             .setLabel('Yeniden Adlandır')
             .setEmoji('✏️')
             .setStyle(ButtonStyle.Secondary),
@@ -84,19 +84,19 @@ function buildPanel(member, voiceChannel, state = {}) {
     // ─── Buttons Row 2 ───────────────────────────────────────────────
     const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-            .setCustomId('jtc_hide')
+            .setCustomId('vc_hide')
             .setLabel(isHidden ? 'Göster' : 'Gizle')
             .setEmoji(isHidden ? '👁️' : '👻')
             .setStyle(ButtonStyle.Secondary),
 
         new ButtonBuilder()
-            .setCustomId('jtc_kick')
+            .setCustomId('vc_kick')
             .setLabel('Kullanıcı At')
             .setEmoji('🚪')
             .setStyle(ButtonStyle.Danger),
 
         new ButtonBuilder()
-            .setCustomId('jtc_delete')
+            .setCustomId('vc_delete')
             .setLabel('Kanalı Sil')
             .setEmoji('🗑️')
             .setStyle(ButtonStyle.Danger),

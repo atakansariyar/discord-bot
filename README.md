@@ -1,6 +1,6 @@
-# 🎮 Discord Join-to-Create (JTC) Bot
+# 🤖 Discord Bot
 
-Belirli bir ses kanalına girildiğinde otomatik olarak kişiye özel ses kanalı ve yönetim paneli oluşturan Discord botu.
+Belirli bir ses kanalına girildiğinde otomatik olarak kişiye özel ses kanalı ve yönetim paneli oluşturan, genel amaçlı Discord botu.
 
 ## ✨ Özellikler
 
@@ -91,7 +91,7 @@ fly auth login
 cd "/Users/atakan/Library/CloudStorage/Dropbox/Projects/Discord Bot"
 
 # Fly.io'da uygulama oluştur (fly.toml zaten hazır)
-fly apps create discord-jtc-bot
+fly apps create discord-bot
 
 # Environment variables ayarla
 fly secrets set DISCORD_TOKEN="token_buraya"

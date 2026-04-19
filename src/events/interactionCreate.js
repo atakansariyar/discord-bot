@@ -40,7 +40,7 @@ module.exports = {
 
 async function handleButton(interaction) {
     const customId = interaction.customId;
-    if (!customId.startsWith('jtc_')) return;
+    if (!customId.startsWith('vc_')) return;
 
     // Find the temp channel data from the config channel
     const tempData = store.getByConfig(interaction.channelId);
@@ -79,31 +79,31 @@ async function handleButton(interaction) {
     }
 
     switch (customId) {
-        case 'jtc_limit':
+        case 'vc_limit':
             await showLimitModal(interaction);
             break;
 
-        case 'jtc_lock':
+        case 'vc_lock':
             await toggleLock(interaction, voiceChannel, tempData);
             break;
 
-        case 'jtc_invite':
+        case 'vc_invite':
             await showInviteMenu(interaction);
             break;
 
-        case 'jtc_rename':
+        case 'vc_rename':
             await showRenameModal(interaction);
             break;
 
-        case 'jtc_hide':
+        case 'vc_hide':
             await toggleHide(interaction, voiceChannel, tempData);
             break;
 
-        case 'jtc_kick':
+        case 'vc_kick':
             await showKickMenu(interaction, voiceChannel);
             break;
 
-        case 'jtc_delete':
+        case 'vc_delete':
             await deleteChannel(interaction, guild, tempData);
             break;
     }
@@ -117,7 +117,7 @@ async function handleButton(interaction) {
 
 async function showLimitModal(interaction) {
     const modal = new ModalBuilder()
-        .setCustomId('jtc_limit_modal')
+        .setCustomId('vc_limit_modal')
         .setTitle('🔢 Kişi Limiti Ayarla');
 
     const input = new TextInputBuilder()
@@ -137,7 +137,7 @@ async function showLimitModal(interaction) {
 
 async function showRenameModal(interaction) {
     const modal = new ModalBuilder()
-        .setCustomId('jtc_rename_modal')
+        .setCustomId('vc_rename_modal')
         .setTitle('✏️ Kanalı Yeniden Adlandır');
 
     const input = new TextInputBuilder()
@@ -208,7 +208,7 @@ async function toggleHide(interaction, voiceChannel, tempData) {
 async function showInviteMenu(interaction) {
     const row = new ActionRowBuilder().addComponents(
         new UserSelectMenuBuilder()
-            .setCustomId('jtc_invite_select')
+            .setCustomId('vc_invite_select')
             .setPlaceholder('Davet etmek istediğin kişiyi seç...')
             .setMinValues(1)
             .setMaxValues(10)
@@ -239,7 +239,7 @@ async function showKickMenu(interaction, voiceChannel) {
 
     const row = new ActionRowBuilder().addComponents(
         new UserSelectMenuBuilder()
-            .setCustomId('jtc_kick_select')
+            .setCustomId('vc_kick_select')
             .setPlaceholder('Atmak istediğin kişiyi seç...')
             .setMinValues(1)
             .setMaxValues(1)
@@ -282,7 +282,7 @@ async function handleModal(interaction) {
     if (!voiceChannel) return;
 
     // ─── Limit Modal ──────────────────────────────────────────────────
-    if (interaction.customId === 'jtc_limit_modal') {
+    if (interaction.customId === 'vc_limit_modal') {
         const raw = interaction.fields.getTextInputValue('limit_value');
         const limit = parseInt(raw, 10);
 
@@ -313,7 +313,7 @@ async function handleModal(interaction) {
     }
 
     // ─── Rename Modal ─────────────────────────────────────────────────
-    if (interaction.customId === 'jtc_rename_modal') {
+    if (interaction.customId === 'vc_rename_modal') {
         const newName = interaction.fields.getTextInputValue('name_value').trim();
 
         if (!newName) {
@@ -365,7 +365,7 @@ async function handleUserSelect(interaction) {
     if (!voiceChannel) return;
 
     // ─── Invite Select ────────────────────────────────────────────────
-    if (interaction.customId === 'jtc_invite_select') {
+    if (interaction.customId === 'vc_invite_select') {
         const users = interaction.values;
         const invited = [];
 
@@ -389,7 +389,7 @@ async function handleUserSelect(interaction) {
     }
 
     // ─── Kick Select ──────────────────────────────────────────────────
-    if (interaction.customId === 'jtc_kick_select') {
+    if (interaction.customId === 'vc_kick_select') {
         const userId = interaction.values[0];
         const member = guild.members.cache.get(userId);
 
