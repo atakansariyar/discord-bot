@@ -2,7 +2,10 @@ const {
     Client,
     GatewayIntentBits,
     Partials,
+    Collection,
 } = require('discord.js');
+const path = require('path');
+const fs = require('fs');
 const config = require('./config');
 
 // ─── Create Client ────────────────────────────────────────────────────────────
@@ -10,30 +13,35 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildVoiceStates,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,  // Privileged — Developer Portal'da açık olmalı
     ],
-    partials: [
-        Partials.Channel,
-    ],
+    partials: [Partials.Channel],
 });
 
-// ─── Load Events ──────────────────────────────────────────────────────────────
-const readyEvent = require('./events/ready');
-const voiceStateEvent = require('./events/voiceStateUpdate');
-const interactionEvent = require('./events/interactionCreate');
-const messageEvent = require('./events/messageCreate');
+// ─── Load Slash Commands ──────────────────────────────────────────────────────
+client.commands = new Collection();
+const commandsPath = path.join(__dirname, 'commands');
+const commandFiles = fs.readdirSync(commandsPath).filter(f => f.endsWith('.js'));
 
-// Register events
-if (readyEvent.once) {
-    client.once(readyEvent.name, (...args) => readyEvent.execute(...args));
-} else {
-    client.on(readyEvent.name, (...args) => readyEvent.execute(...args));
+for (const file of commandFiles) {
+    const command = require(path.join(commandsPath, file));
+    if (command.data && command.execute) {
+        client.commands.set(command.data.name, command);
+        console.log(`📦 Komut yüklendi: /${command.data.name}`);
+    }
 }
 
-client.on(voiceStateEvent.name, (...args) => voiceStateEvent.execute(...args));
-client.on(interactionEvent.name, (...args) => interactionEvent.execute(...args));
-client.on(messageEvent.name, (...args) => messageEvent.execute(...args));
+// ─── Load Events ──────────────────────────────────────────────────────────────
+const eventsPath = path.join(__dirname, 'events');
+const eventFiles = fs.readdirSync(eventsPath).filter(f => f.endsWith('.js'));
+
+for (const file of eventFiles) {
+    const event = require(path.join(eventsPath, file));
+    if (event.once) {
+        client.once(event.name, (...args) => event.execute(...args));
+    } else {
+        client.on(event.name, (...args) => event.execute(...args));
+    }
+}
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
 client.on('error', (error) => {

@@ -14,6 +14,22 @@ const panelBuilder = require('../handlers/panelBuilder');
 module.exports = {
     name: Events.InteractionCreate,
     async execute(interaction) {
+        // ─── Slash Commands ───────────────────────────────────────────────
+        if (interaction.isChatInputCommand()) {
+            const command = interaction.client.commands.get(interaction.commandName);
+            if (!command) return;
+            try {
+                await command.execute(interaction);
+            } catch (error) {
+                console.error(`❌ /${interaction.commandName} hatası:`, error);
+                const msg = { content: '❌ Komut çalıştırılırken bir hata oluştu.', ephemeral: true };
+                interaction.replied || interaction.deferred
+                    ? await interaction.followUp(msg)
+                    : await interaction.reply(msg);
+            }
+            return;
+        }
+
         // ─── Button Interactions ──────────────────────────────────────────
         if (interaction.isButton()) {
             await handleButton(interaction);
@@ -33,6 +49,7 @@ module.exports = {
         }
     },
 };
+
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Button Handler
