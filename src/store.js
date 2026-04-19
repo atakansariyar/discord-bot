@@ -1,11 +1,13 @@
 /**
  * In-Memory Store
- * Geçici kanal verilerini bellekte tutar. Bot yeniden başladığında
- * ready event'inde Discord API'den mevcut kanallar taranır.
+ * Geçici kanal verilerini bellekte tutar.
  */
 
 // Map<voiceChannelId, TempChannelData>
 const tempChannels = new Map();
+
+// Map<guildId, triggerChannelId>
+const guildTriggers = new Map();
 
 /**
  * @typedef {Object} TempChannelData
@@ -96,5 +98,21 @@ module.exports = {
      */
     get size() {
         return tempChannels.size;
+    },
+
+    // ─── Guild Trigger Channel ────────────────────────────────────────────────
+
+    /**
+     * Set trigger channel for a guild
+     */
+    setTrigger(guildId, channelId) {
+        guildTriggers.set(guildId, channelId);
+    },
+
+    /**
+     * Get trigger channel for a guild
+     */
+    getTrigger(guildId) {
+        return guildTriggers.get(guildId) || null;
     },
 };

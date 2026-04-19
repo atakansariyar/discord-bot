@@ -11,7 +11,11 @@ module.exports = {
 
         // ─── User joined a channel ───────────────────────────────────────
         if (newState.channelId && newState.channelId !== oldState.channelId) {
-            if (newState.channelId === config.triggerChannelId) {
+            // Trigger kanalını store'dan al, yoksa env var'dan fallback
+            const triggerChannelId =
+                store.getTrigger(newState.guild.id) || config.triggerChannelId;
+
+            if (triggerChannelId && newState.channelId === triggerChannelId) {
                 // Check if user already has a temp channel
                 const existing = store.getByOwner(member.id, newState.guild.id);
                 if (existing) {

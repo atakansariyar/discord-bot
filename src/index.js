@@ -11,6 +11,7 @@ const client = new Client({
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildVoiceStates,
         GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,  // Privileged — Developer Portal'da açık olmalı
     ],
     partials: [
         Partials.Channel,
@@ -21,6 +22,7 @@ const client = new Client({
 const readyEvent = require('./events/ready');
 const voiceStateEvent = require('./events/voiceStateUpdate');
 const interactionEvent = require('./events/interactionCreate');
+const messageEvent = require('./events/messageCreate');
 
 // Register events
 if (readyEvent.once) {
@@ -31,6 +33,7 @@ if (readyEvent.once) {
 
 client.on(voiceStateEvent.name, (...args) => voiceStateEvent.execute(...args));
 client.on(interactionEvent.name, (...args) => interactionEvent.execute(...args));
+client.on(messageEvent.name, (...args) => messageEvent.execute(...args));
 
 // ─── Error Handling ───────────────────────────────────────────────────────────
 client.on('error', (error) => {
