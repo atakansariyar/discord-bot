@@ -9,4 +9,8 @@ RUN npm install --omit=dev
 # Copy source
 COPY . .
 
-CMD ["node", "src/index.js"]
+# Make startup script executable
+RUN chmod +x start.sh
+
+# start.sh: önce slash komutları kayıt eder, sonra botu başlatır
+CMD ["sh", "start.sh"]
