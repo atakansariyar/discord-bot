@@ -68,18 +68,45 @@ nano .env
 npm start
 ```
 
-### 5. Render.com'a Deploy
+### 5. Fly.io'ya Deploy (Ücretsiz)
 
-1. Bu repo'yu GitHub'a push'layın
-2. [Render.com](https://render.com)'da yeni bir **Background Worker** oluşturun
-3. GitHub repo'nuzu bağlayın
-4. **Environment Variables** ekleyin:
-   - `DISCORD_TOKEN` = Bot token'ınız
-   - `CLIENT_ID` = Application ID
-   - `TRIGGER_CHANNEL_ID` = Trigger ses kanalı ID'si
-5. **Build Command:** `npm install`
-6. **Start Command:** `node src/index.js`
-7. Deploy!
+Fly.io ücretsiz tier Discord botu için fazlasıyla yeterlidir.
+
+#### 5.1 Fly CLI Kurulumu
+```bash
+# macOS
+brew install flyctl
+
+# veya
+curl -L https://fly.io/install.sh | sh
+```
+
+#### 5.2 Giriş Yap
+```bash
+fly auth login
+```
+
+#### 5.3 Uygulamayı Oluştur ve Deploy Et
+```bash
+cd "/Users/atakan/Library/CloudStorage/Dropbox/Projects/Discord Bot"
+
+# Fly.io'da uygulama oluştur (fly.toml zaten hazır)
+fly apps create discord-jtc-bot
+
+# Environment variables ayarla
+fly secrets set DISCORD_TOKEN="token_buraya"
+fly secrets set CLIENT_ID="client_id_buraya"
+fly secrets set TRIGGER_CHANNEL_ID="trigger_kanal_id_buraya"
+
+# Deploy et
+fly deploy
+```
+
+#### 5.4 Durum Kontrolü
+```bash
+fly status        # Uygulama durumu
+fly logs          # Canlı loglar
+```
 
 ## 📁 Proje Yapısı
 

@@ -1,0 +1,17 @@
+app = "discord-jtc-bot"
+primary_region = "cdg"  # Paris — Avrupa için en yakın
+
+[build]
+
+[env]
+  NODE_ENV = "production"
+
+# Bot bir worker process, HTTP sunucusu değil
+[processes]
+  worker = "node src/index.js"
+
+[[services]]
+  # Discord botu HTTP dinlemez, bu bölüm boş bırakılır
+
+[checks]
+  # No health checks needed for a bot worker
