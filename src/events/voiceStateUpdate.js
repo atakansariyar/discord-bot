@@ -11,11 +11,11 @@ module.exports = {
 
         // ─── User joined a channel ───────────────────────────────────────
         if (newState.channelId && newState.channelId !== oldState.channelId) {
-            // Trigger kanalını store'dan al, yoksa env var'dan fallback
-            const triggerChannelId =
-                store.getTrigger(newState.guild.id) || config.triggerChannelId;
+            // Tüm trigger kanallarını al (store + env var fallback)
+            const triggers = new Set(store.getTriggers(newState.guild.id));
+            if (config.triggerChannelId) triggers.add(config.triggerChannelId);
 
-            if (triggerChannelId && newState.channelId === triggerChannelId) {
+            if (triggers.has(newState.channelId)) {
                 // Check if user already has a temp channel
                 const existing = store.getByOwner(member.id, newState.guild.id);
                 if (existing) {
@@ -39,10 +39,10 @@ module.exports = {
 
         // ─── User left a channel ─────────────────────────────────────────
         if (oldState.channelId && oldState.channelId !== newState.channelId) {
-            // Trigger kanalını asla silme — kesin güvence
-            const triggerChannelId =
-                store.getTrigger(oldState.guild.id) || config.triggerChannelId;
-            if (triggerChannelId && oldState.channelId === triggerChannelId) return;
+            // Trigger kanallarından herhangi birini asla silme — kesin güvence
+            const triggers = new Set(store.getTriggers(oldState.guild.id));
+            if (config.triggerChannelId) triggers.add(config.triggerChannelId);
+            if (triggers.has(oldState.channelId)) return;
 
             const tempChannel = store.get(oldState.channelId);
             if (!tempChannel) return;

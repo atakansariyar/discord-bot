@@ -6,7 +6,7 @@
 // Map<voiceChannelId, TempChannelData>
 const tempChannels = new Map();
 
-// Map<guildId, triggerChannelId>
+// Map<guildId, Set<channelId>>
 const guildTriggers = new Map();
 
 /**
@@ -100,19 +100,39 @@ module.exports = {
         return tempChannels.size;
     },
 
-    // ─── Guild Trigger Channel ────────────────────────────────────────────────
+    // ─── Guild Trigger Channels ───────────────────────────────────────────────
 
     /**
-     * Set trigger channel for a guild
+     * Add a trigger channel for a guild (supports multiple triggers)
      */
-    setTrigger(guildId, channelId) {
-        guildTriggers.set(guildId, channelId);
+    addTrigger(guildId, channelId) {
+        if (!guildTriggers.has(guildId)) {
+            guildTriggers.set(guildId, new Set());
+        }
+        guildTriggers.get(guildId).add(channelId);
     },
 
     /**
-     * Get trigger channel for a guild
+     * Remove a trigger channel for a guild
      */
-    getTrigger(guildId) {
-        return guildTriggers.get(guildId) || null;
+    removeTrigger(guildId, channelId) {
+        const set = guildTriggers.get(guildId);
+        if (set) set.delete(channelId);
+    },
+
+    /**
+     * Get all trigger channel IDs for a guild as an array
+     */
+    getTriggers(guildId) {
+        const set = guildTriggers.get(guildId);
+        return set ? [...set] : [];
+    },
+
+    /**
+     * Check if a channel is a trigger for a guild
+     */
+    isTrigger(guildId, channelId) {
+        const set = guildTriggers.get(guildId);
+        return set ? set.has(channelId) : false;
     },
 };
